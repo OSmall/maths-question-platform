@@ -91,3 +91,17 @@
 - Next.js App Router: https://nextjs.org/docs/app
 - Payload CMS: https://payloadcms.com/docs
 - shadcn/ui: https://ui.shadcn.com/docs
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the default triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This repo uses a single-context layout. See `docs/agents/domain.md`.
