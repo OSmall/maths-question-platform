@@ -3,6 +3,13 @@
 Issues and specs live in GitHub Issues for OSmall/maths-question-platform.
 Use the `gh` CLI for issue operations.
 
+## Planning and notes
+
+- Use the **2Oliver** Notion workspace for project notes. Open **2Oliver space HQ** in the sidebar to find current and future pages, including [Catch Up Meetings](https://app.notion.com/p/33d146f7d197803d9910ccaa861d08cd) and [Ideas](https://app.notion.com/p/2b1146f7d19780e8b56ee9a3db7adce4). Link relevant notes from issues when they explain a decision.
+- [Maths Project](https://github.com/users/OSmall/projects/3) is the working board for ideas, priorities and progress. Draft cards can hold early ideas. When a card becomes actionable, convert it to a repository issue or link the existing issue so the board and skills refer to the same work.
+- `to-spec` and `to-tickets` publish GitHub issues. `triage` uses issue labels to communicate readiness. Use the project Status field to track progress on the board.
+- When adding an existing issue to the board is part of the requested work, use `gh project item-add 3 --owner OSmall --url <issue-url>`. Check for an existing card first.
+
 - Create: `gh issue create --title "..." --body "..."`
 - Read: `gh issue view <number> --json number,title,body,labels,comments`
 - List: `gh issue list --state open`, using label and state filters as needed.

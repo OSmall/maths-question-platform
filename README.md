@@ -1,94 +1,37 @@
-# Payload Blank Template
+# Maths Question Platform
 
-This template comes configured with the bare minimum to get started on anything you need.
+A platform for independent maths practice. Authors publish questions and worked solutions in Payload, and students practise in Study Sessions. The app uses Next.js, Payload CMS, Neon Postgres and Vercel Blob.
 
-## Quick start
+## Start here
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+- [Product and team](docs/product.md) explains the student and author workflows, project ownership and product direction.
+- [Glossary](GLOSSARY.md) defines the shared language. [Decision records](docs/adr/) explain durable design choices.
+- [Issue tracker and planning](docs/agents/issue-tracker.md) explains how GitHub Issues, the Maths Project board and Notion meeting notes fit together.
+- [AGENTS.md](AGENTS.md) documents repository conventions, schema changes and verification.
 
-## Quick Start - local setup
+## Local development
 
-## Environment
+Use Bun and a checkout linked to the Vercel project. Install dependencies, pull the Development variables and start Next.js.
 
-This project requires `APP_ENV` to be set explicitly. Vercel-managed runtime environments should use:
-
-```txt
-APP_ENV=local       # Vercel Development / local app runtime
-APP_ENV=preview     # Vercel Preview
-APP_ENV=production  # Vercel Production
-```
-
-Tests set their own values through package scripts:
-
-```txt
-APP_ENV=test              # unit tests
-APP_ENV=integration-test  # PGlite-backed integration tests
-```
-
-For real Neon/Payload migration validation, use the on-demand smoke test documented in
-[`docs/payload-smoke-tests.md`](docs/payload-smoke-tests.md). Temporary UUID cutover notes live in
-[`docs/payload-uuid-cutover.md`](docs/payload-uuid-cutover.md).
-
-For local development, pull Vercel-managed variables into `.env.local`:
-
-```bash
+```sh
+bun install
 bunx vercel env pull .env.local --environment=development
+bun run dev
 ```
 
-To spin up this template locally, follow these steps:
+Open [the local app](http://localhost:3000) or [Payload admin](http://localhost:3000/admin).
 
-### Clone
+The Vercel Development pull supplies the app settings in `.env.local`, including `APP_ENV=local` and the development database connection. Unit and integration scripts set their own `APP_ENV`. See [the environment schema](src/env.ts) for the required variable names.
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+## Code map
 
-### Development
+- [`src/app`](src/app/) contains the Next.js routes and server actions. The frontend contains student Study Sessions and the admin question preview.
+- [`src/lib`](src/lib/) contains domain schemas, services, repositories and mappings.
+- [`src/payload`](src/payload/) contains CMS collections, authoring tools and access rules. [`src/migrations`](src/migrations/) contains the checked-in schema migrations.
+- [`tests`](tests/) contains unit, Payload integration and Playwright tests.
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URI` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Verification and database changes
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+Run lint, build and the applicable tests for code changes. Use `bun run test:unit`, `bun run test:int` or `bun run test:e2e` for a focused suite. Follow [the repository verification and migration rules](AGENTS.md) for schema and user-flow changes.
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
-
-#### Docker (Optional)
-
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
-
-To do so, follow these steps:
-
-- Modify the `MONGODB_URI` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URI` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
-
-## How it works
-
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
-
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+Vercel runs `bun run ci:build`, which applies migrations before building. See [the Payload smoke test runbook](docs/payload-smoke-tests.md) for real Neon verification and [the UUID cutover notes](docs/payload-uuid-cutover.md) for the historical migration procedure.

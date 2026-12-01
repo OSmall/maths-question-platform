@@ -6,6 +6,10 @@ Read the root `GLOSSARY.md` and any ADRs in `docs/adr/` relevant to the
 area being explored. If they do not exist, proceed without raising their
 absence; domain-modeling creates them when terms or decisions are resolved.
 
+Read [the product brief](../product.md) before proposing changes to student
+practice, question authoring or syllabus coverage. It includes team ownership,
+current workflows and decisions still open.
+
 ## Layout
 
 This is a single-context repo:
