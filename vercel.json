@@ -2,6 +2,6 @@
   "buildCommand": "bun run ci:build",
   "bunVersion": "1.x",
   "regions": [
-    "iad1"
+    "syd1"
   ]
 }
