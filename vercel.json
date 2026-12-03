@@ -1,4 +1,7 @@
 {
   "buildCommand": "bun run ci:build",
-  "bunVersion": "1.x"
+  "bunVersion": "1.x",
+  "regions": [
+    "iad1"
+  ]
 }
