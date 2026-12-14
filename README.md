@@ -4,7 +4,7 @@ A platform for independent maths practice. Authors publish questions and worked 
 
 ## Start here
 
-- [Product and team](docs/product.md) explains the student and author workflows, project ownership and product direction.
+- [LLM wiki in Notion](https://app.notion.com/p/436146f7d19781bbb7b5f000c630362c) explains the business strategy, team, student MVP, roadmap and question authoring.
 - [Glossary](GLOSSARY.md) defines the shared language. [Decision records](docs/adr/) explain durable design choices.
 - [Issue tracker and planning](docs/agents/issue-tracker.md) explains how GitHub Issues, the Maths Project board and Notion meeting notes fit together.
 - [AGENTS.md](AGENTS.md) documents repository conventions, schema changes and verification.
