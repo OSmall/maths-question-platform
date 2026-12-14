@@ -6,9 +6,9 @@ Read the root `GLOSSARY.md` and any ADRs in `docs/adr/` relevant to the
 area being explored. If they do not exist, proceed without raising their
 absence; domain-modeling creates them when terms or decisions are resolved.
 
-Read [the product brief](../product.md) before proposing changes to student
-practice, question authoring or syllabus coverage. It includes team ownership,
-current workflows and decisions still open.
+Start at the [LLM wiki in Notion](https://app.notion.com/p/436146f7d19781bbb7b5f000c630362c) before proposing changes to
+student practice, question authoring or syllabus coverage. Follow the relevant
+page for the current workflow and open decisions.
 
 ## Layout
 
