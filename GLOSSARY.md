@@ -9,6 +9,9 @@ A platform for students to practise maths independently using questions and work
 **Student**:
 A person who uses the platform to practise maths.
 
+**Question Editor**:
+A person who creates or revises **Questions** for the **Question Bank**.
+
 **Question**:
 A maths exercise made up of one or more **Question Parts**. Its **Subtopics** describe the maths it tests.
 
