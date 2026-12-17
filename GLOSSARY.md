@@ -22,6 +22,12 @@ The shared collection of **Questions** used for practice across **Syllabuses**.
 An individually answerable piece of a **Question**.
 _Avoid_: Subquestion
 
+**Question Prompt**:
+The instruction or context shown before all parts of a **Question**.
+
+**Part Prompt**:
+The instruction for one **Question Part**. A single-part **Question** can display both prompts.
+
 **Worked Solution**:
 An explanation of a method for solving a **Question Part**. A part can have more than one worked solution.
 
@@ -35,6 +41,21 @@ A revision of a **Question** that ties its prompts, responses and **Worked Solut
 
 **Study Session**:
 An ordered set of **Questions** for one **Student** to work through. Each question is presented and reviewed using the same **Question Version**.
+
+**Study Session Question**:
+One assignment of a locked **Question Version** within a **Study Session**. Its identity survives reordering. Its position is the number the **Student** sees.
+
+**Submission**:
+The complete set of answers a **Student** commits together for one **Study Session Question** at a point in time.
+
+**Evaluated Answer**:
+The response to one **Question Part** together with its recorded outcome. An admin can correct the response or override the outcome.
+
+**Skip**:
+A **Student** moves past a **Study Session Question** without submitting it. They can return and submit it later.
+
+**Flag**:
+A bookmark on a **Study Session Question** that the **Student** can change even after finishing the session.
 
 ### Curriculum
 
