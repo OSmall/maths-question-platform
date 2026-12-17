@@ -1,0 +1,25 @@
+# Isolate development and tests
+
+Target for [#40](https://github.com/OSmall/maths-question-platform/issues/40). The [repository guidance](../../AGENTS.md) describes current commands until this work lands.
+
+A browser run can write fixtures to an application database selected by local environment files. PGlite is convenient for serial tests but cannot establish that competing PostgreSQL writes are safe. Give development and tests separate storage and make the common path independent of cloud credentials.
+
+## Development
+
+Use Docker Compose with PostgreSQL 17. From a fresh checkout with Bun and Docker, `bun run dev` starts or reuses a healthy local database, applies pending migrations and starts Next.js. Persist development data across restarts. Use local filesystem media and local configuration. Require no Vercel link, Neon account or IDE settings. Keep commands portable across Windows, macOS and Linux.
+
+Make `bun run db:seed` optional and repeatable. Create the first admin before creating a Student. Include taxonomy, coverage, sessions and about 15–20 representative Questions spanning response types, prompt combinations, methods, media, drafts and older versions. Use original or cleared content in the public repository. Exclude private records and credentials.
+
+## Automated tests
+
+Give each database-backed suite its own disposable PostgreSQL database and isolated media. Pass the connection directly to every consumer, including migration setup, build, app server and browser workers. Arrange configuration before loading Payload. Fail closed if setup fails. Focused tests use the same isolation. Clean up even after a failure. Explicitly target any separate remote rehearsal.
+
+| Suite | What it proves |
+| --- | --- |
+| `test:unit` | Pure behaviour, properties and operations with small fakes. |
+| `test:int` | Payload persistence, hooks, access, populated migrations, transactions and competing writes on real PostgreSQL. |
+| `test:e2e` | Browser behaviour across boundaries, including Live Preview, Student workflows and reviewed screenshots in a pinned Linux browser environment. |
+
+Keep type assertions in type checking. Move useful smoke assertions into integration coverage and retire the fixture-writing smoke command. Measure startup cost before replacing PGlite. Keep fast feedback through the unit suite.
+
+Verify a cold start, restart, seed rerun, isolated focused test, failed setup and full run. Include a harmless decoy application connection and verify no fixtures reach it. Check upload and reload locally and exercise the first-user race from an empty database.
