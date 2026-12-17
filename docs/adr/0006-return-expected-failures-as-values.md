@@ -8,12 +8,13 @@ Return a `neverthrow` Result from each fallible operation. Give that operation i
 
 | Where the failure occurs | Handling |
 | --- | --- |
-| Bad request shape | Reject through the `next-safe-action` input schema before calling the operation. Preserve field feedback. |
+| Malformed action input | Reject through the `next-safe-action` input schema before calling the operation. Preserve field feedback. |
+| Malformed page parameters | Parse route and search parameters in the page before calling the operation. Use `notFound()` for an invalid resource identifier or position. For invalid search parameters, use a documented fallback or show safe validation feedback. |
 | Valid shape, unacceptable operation | Return a typed failure. Match each case explicitly in the page or action adapter. |
 | Missing or inaccessible Student resource | Apply the same outward behaviour to both where revealing existence would leak data. A page can call `notFound()`. |
 | Unexpected exception or corrupt trusted data | Fail fast. Preserve the cause for diagnosis and let the framework error boundary provide safe feedback. |
 
-Translate Results to serialisable, safe output at the server boundary. Keep diagnostics, answer keys and internal records on the server. Preserve useful identifiers and correction details. A client must distinguish validation, an expected conflict and a server failure without interpreting message text.
+Translate Results to serialisable, safe output at the server boundary. Keep diagnostics and internal records on the server. Omit answer keys from attempt output and responses to unauthorised requests. Use the [review view](0008-record-outcomes-on-submission.md#student-review-and-live-preview) to show correct choices and accepted answers to authorised viewers. Preserve useful identifiers and correction details. A client must distinguish validation, an expected conflict and a server failure without interpreting message text.
 
 ## Consequences
 

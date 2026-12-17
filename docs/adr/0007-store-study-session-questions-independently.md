@@ -6,7 +6,7 @@ Updating an array on the parent session can overwrite another tab's flag or answ
 
 ## Identity and access
 
-Keep the session owner and lifecycle on the parent. Store each Study Session Question separately with a stable ID, a [locked version](0002-lock-question-versions-in-study-sessions.md) and a one-based position. Require unique positions and unique Questions within a session. Keep numbered URLs and deterministic choice order.
+Keep the session owner and lifecycle on the parent. Store each Study Session Question separately with a stable ID, a [locked version](0002-lock-question-versions-in-study-sessions.md) and a one-based position. Require unique positions and unique Questions within a session. Keep numbered URLs and preserve the existing choice order during migration. Choice order follows the entry when an admin reorders the session. For example, if Question 4 moves to position 2, its choices appear in the same order as before.
 
 Resolve the requested position for the authenticated Student. On mutation verify the owner, session, expected entry identity, position and applicable state against current data. Reject stale requests after replacement, reassignment or reordering. Enforce ownership in the student interface even for admins. Constrain direct collection access so it cannot bypass these rules.
 
@@ -20,7 +20,7 @@ Resolve the requested position for the authenticated Student. On mutation verify
 | Last outstanding entry is submitted | Finish the session in the same transaction. Use the final submission time as the end time. |
 | Student changes a flag | Change only the flag, including after completion. |
 
-Give admins a separate editing path. Allow reassignment, reordering, addition, removal, replacement, correcting answers and overriding outcomes. Enforce structural validity on all writes. Replacement can discard submitted work and creates a fresh entry and lock with no inherited activity. Warn about loss. No correction audit log is planned.
+Give admins a separate editing path. Allow reassignment, reordering, addition, removal, replacement, correcting answers and overriding outcomes. Enforce structural validity on all writes. Every edit must leave at least one Question in the session. Replacement can discard submitted work and creates a fresh entry and lock with no inherited activity. Warn about loss. No correction audit log is planned.
 
 Reconcile completion after admin edits. Reopen a finished session when an entry becomes outstanding, preserving the original start time and clearing the end time. If all remaining entries are submitted, use the latest remaining submission time. This gives admins the power to reopen without creating contradictory status and answer data.
 
