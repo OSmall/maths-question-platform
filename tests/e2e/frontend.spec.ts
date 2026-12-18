@@ -8,6 +8,7 @@ import type { Question, User } from '@/payload/payload-types'
 import { adminEmail, password, studentEmail } from './accounts'
 
 type QuestionKind = 'multipleChoice' | 'shortText'
+const hasScreenshotBaselines = process.platform === 'win32'
 
 test.describe('Frontend', () => {
   test('serves uploaded media after reload', async ({ page }) => {
@@ -52,7 +53,9 @@ test.describe('Frontend', () => {
     await expect(heading).toHaveText('Welcome to your new project.')
     await expect(page.getByRole('link', { name: 'Login' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Admin' })).toBeHidden()
-    await expect(page).toHaveScreenshot('homepage.png', { fullPage: true })
+    if (hasScreenshotBaselines) {
+      await expect(page).toHaveScreenshot('homepage.png', { fullPage: true })
+    }
   })
 
   test('shows failed login feedback', async ({ page }) => {
@@ -165,10 +168,12 @@ test.describe('Frontend', () => {
     await page.goto(`/study-session/${session.id}/question/1`)
 
     await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
-    await prepareStableVisualViewport(page)
-    await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
-      'study-session-action-bar-unanswered.png',
-    )
+    if (hasScreenshotBaselines) {
+      await prepareStableVisualViewport(page)
+      await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
+        'study-session-action-bar-unanswered.png',
+      )
+    }
 
     await page.getByLabel('4').check()
     const submitResponsePromise = waitForStudySessionActionResponse(page, session.id)
@@ -177,14 +182,16 @@ test.describe('Frontend', () => {
 
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
     await expect(page.getByText('Review mode is a read-only snapshot')).toBeVisible()
-    await stabilizeStudySessionTimer(session.id)
+    if (hasScreenshotBaselines) await stabilizeStudySessionTimer(session.id)
     await page.reload()
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
-    await prepareStableVisualViewport(page)
-    await expect(page).toHaveScreenshot('study-session-question-review-page.png', { fullPage: true })
-    await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
-      'study-session-action-bar-answered.png',
-    )
+    if (hasScreenshotBaselines) {
+      await prepareStableVisualViewport(page)
+      await expect(page).toHaveScreenshot('study-session-question-review-page.png', { fullPage: true })
+      await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
+        'study-session-action-bar-answered.png',
+      )
+    }
   })
 
   test('skips a study session question and persists the skipped state', async ({ page }) => {

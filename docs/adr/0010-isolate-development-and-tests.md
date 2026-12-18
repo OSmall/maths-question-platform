@@ -18,7 +18,7 @@ Give each database-backed suite its own disposable PostgreSQL database and isola
 | --- | --- |
 | `test:unit` | Pure behaviour, properties and operations with small fakes. |
 | `test:int` | Payload persistence, hooks, access, populated migrations, transactions and competing writes on real PostgreSQL. |
-| `test:e2e` | Browser behaviour across boundaries, including Live Preview, Student workflows and reviewed screenshots in a pinned Linux browser environment. |
+| `test:e2e` | Browser behaviour across boundaries, including Live Preview and Student workflows. Existing visual baselines run on Windows. The pinned Linux visual baseline belongs to the [CI work](0011-check-changes-before-production-migrations.md). |
 
 Keep type assertions in type checking. The fixture-writing smoke command has been retired. Integration tests cover UUIDs, versions, coverage, media and Study Session relationships through Payload and the service APIs.
 
