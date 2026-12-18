@@ -13,8 +13,9 @@ export const appEnvValues = ['local', 'test', 'integration-test', 'preview', 'pr
 export const env = createEnv({
   server: {
     APP_ENV: z.enum(appEnvValues),
-    BLOB_READ_WRITE_TOKEN: z.string(),
+    BLOB_READ_WRITE_TOKEN: z.string().optional(),
     DATABASE_URL: z.url(),
+    PAYLOAD_MEDIA_DIR: z.string().optional(),
     PAYLOAD_SECRET: z.string().min(1),
     VERCEL_ENV: z.enum(['development', 'preview', 'production']).optional(),
   },

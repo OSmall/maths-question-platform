@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test'
-import { getPayload } from 'payload'
 
 import { USER_ROLES, type UserRole } from '@/lib/auth/roles'
 import {
@@ -20,7 +19,7 @@ import {
 } from '@/lib/service/study-session-service'
 import { parseUUID, type UUID } from '@/lib/domain/uuid'
 import type { Question, User } from '@/payload/payload-types'
-import config from '@payload-config'
+import { payload } from './setup-int-test'
 
 type QuestionKind = 'multipleChoice' | 'selfReport' | 'shortText'
 type CreatedQuestion = Question & { id: UUID }
@@ -42,7 +41,6 @@ describe('study session service integration', () => {
   }, 60_000)
 
   it('confirms Payload returns locked question versions with documented parent and part data shape', async () => {
-    const payload = await getPayload({ config })
     const { questions, session } = await createStudySessionFixture([{ kind: 'multipleChoice' }])
     const question = requireQuestion(questions[0])
     const sessionQuestion = session.questions[0]
@@ -419,7 +417,6 @@ describe('study session service integration', () => {
   }, 60_000)
 
   it('rejects loading a question from a not-started session', async () => {
-    const payload = await getPayload({ config })
     const { session } = await createStudySessionFixture([{ kind: 'multipleChoice' }])
     await payload.update({
       collection: 'studySession',
@@ -530,7 +527,6 @@ async function createStudySessionFixture(
   questionConfigs: readonly ({ kind: QuestionKind } | { kind: 'multipart' })[],
   options: { user?: User } = {},
 ) {
-  const payload = await getPayload({ config })
   const user = options.user ?? (await createUser([USER_ROLES.student]))
   const questions: CreatedQuestion[] = []
   for (const questionConfig of questionConfigs) {
@@ -561,19 +557,15 @@ async function createStudySessionFixture(
 }
 
 async function createUser(roles: UserRole[]) {
-  const payload = await getPayload({ config })
-  const uniqueId = crypto.randomUUID()
-  const now = new Date().toISOString()
-
-  return payload.db.create({
+  return payload.create({
     collection: 'users',
+    depth: 0,
     data: {
-      email: `study-session-${uniqueId}@example.com`,
-      createdAt: now,
-      updatedAt: now,
+      email: `study-session-${crypto.randomUUID()}@example.com`,
+      password: 'Payload-integration-password',
       roles,
     },
-  }) as Promise<User>
+  })
 }
 
 async function createQuestion(kind: QuestionKind) {
@@ -593,8 +585,6 @@ async function createMultipartQuestion() {
 }
 
 async function createPublishedQuestion(data: Pick<Question, 'parts'>) {
-  const payload = await getPayload({ config })
-
   return payload.create({
     collection: 'question',
     data: {

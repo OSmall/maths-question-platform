@@ -92,8 +92,7 @@ export async function normalizeStudySessionInput({
 
   const normalizedQuestions: StudySessionQuestion[] = []
 
-  // Keep version locking serial because the test DB only accepts one connection;
-  // concurrent DB connections can time out the call.
+  // Resolve locks in session order inside the current Payload request.
   for (const [index, question] of questions.entries()) {
     const originalQuestion = findOriginalQuestion(originalDoc?.questions ?? [], question, index)
     const shouldRelock =
