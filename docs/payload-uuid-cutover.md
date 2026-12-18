@@ -12,7 +12,6 @@ The repository contains temporary operational scripts for this cutover. They are
 cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-export.ts tmp/payload-export.json
 cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-import.ts tmp/payload-export.json
 cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-verify-import.ts tmp/payload-export.json
-bun run smoke:payload
 ```
 
 `scripts/payload-export.ts` runs against the current numeric-ID source database and writes a JSON artifact.
@@ -21,7 +20,7 @@ bun run smoke:payload
 
 `scripts/payload-verify-import.ts` uses the export artifact and import map to verify counts, key fields, auth fields, media metadata, and mapped relationships.
 
-`smoke:payload` creates a fresh representative graph in the target database to prove new records and relationships work after import.
+`bun run test:int` verifies representative new records and relationships in disposable local PostgreSQL. Use `payload-verify-import.ts` to validate the actual rehearsal target.
 
 ## Preserved Data
 
@@ -67,7 +66,7 @@ Use this after the UUID code branch exists.
 3. Run the UUID schema migration:
 
 ```bash
-bun run migrate
+bun run payload migrate
 ```
 
 4. Import the rehearsal export:
@@ -82,13 +81,13 @@ cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-import.ts tmp/
 cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-verify-import.ts tmp/rehearsal-export.json
 ```
 
-6. Run the live database smoke test:
+6. Run the isolated Payload integration tests:
 
 ```bash
-bun run smoke:payload
+bun run test:int
 ```
 
-7. Manually verify admin login and media rendering against local app or a Vercel preview pointed at the UUID target branch.
+7. Confirm the Vercel preview's effective `DATABASE_URL` points to the disposable UUID target branch, then verify admin login and media rendering there. The standard `bun run dev` command uses the checkout's local Compose database.
 
 ## Production Cutover Sequence
 
@@ -107,10 +106,9 @@ cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-export.ts tmp/
 6. Run:
 
 ```bash
-bun run migrate
+bun run payload migrate
 cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-import.ts tmp/final-production-export.json
 cross-env NODE_OPTIONS=--no-deprecation bun --bun scripts/payload-verify-import.ts tmp/final-production-export.json
-bun run smoke:payload
 ```
 
 7. Update Vercel production `DATABASE_URL` to the UUID production target branch. Keep Blob environment variables unchanged.
@@ -129,7 +127,7 @@ Because the old production database is never mutated in place, rollback is a con
 
 When adding a new Payload collection, update both pieces of database validation tooling:
 
-- Add or extend a smoke fixture under `scripts/payload-smoke/fixtures`.
+- Add or extend isolated integration coverage under `tests/int` for new persistence behavior.
 - Add export/import/verify coverage under `scripts/payload-transfer` and the top-level transfer scripts if the collection contains production content worth preserving.
 
 The transfer scripts are temporary for this UUID cutover. If they have already been removed, recreate equivalent one-off transfer coverage for any future destructive schema cutover.

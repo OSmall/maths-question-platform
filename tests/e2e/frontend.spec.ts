@@ -5,55 +5,43 @@ import { getPayload } from 'payload'
 import { USER_ROLES, type UserRole } from '@/lib/auth/roles'
 import type { Question, User } from '@/payload/payload-types'
 
-const adminEmail = 'e2e-admin@example.com'
-const studentEmail = 'e2e-student@example.com'
-const password = 'Payload-e2e-password-14'
+import { adminEmail, password, studentEmail } from './accounts'
+
 type QuestionKind = 'multipleChoice' | 'shortText'
-
-test.beforeAll(async () => {
-  const { config: loadEnv } = await import('dotenv')
-  loadEnv({ path: '.env.local' })
-
-  const { default: config } = await import('@payload-config')
-  const payload = await getPayload({ config })
-
-  await Promise.all([
-    ensureUser({ email: adminEmail, password, roles: [USER_ROLES.admin] }),
-    ensureUser({ email: studentEmail, password, roles: [USER_ROLES.student] }),
-  ])
-
-  async function ensureUser({
-    email,
-    password,
-    roles,
-  }: {
-    email: string
-    password: string
-    roles: UserRole[]
-  }) {
-    const existingUser = await payload.find({
-      collection: 'users',
-      depth: 0,
-      limit: 1,
-      where: {
-        email: {
-          equals: email,
-        },
-      },
-    })
-
-    const data = { email, password, roles }
-
-    if (existingUser.docs[0]) {
-      await payload.update({ collection: 'users', id: existingUser.docs[0].id, data })
-      return
-    }
-
-    await payload.create({ collection: 'users', data })
-  }
-})
+const hasScreenshotBaselines = process.platform === 'win32'
 
 test.describe('Frontend', () => {
+  test('serves uploaded media after reload', async ({ page }) => {
+    await loginAs(page, adminEmail)
+    const content = 'Original test upload for the local Payload media route.\n'
+    const upload = await page.request.post('/api/media', {
+      multipart: {
+        _payload: JSON.stringify({ alt: 'Local media fixture' }),
+        file: { name: 'local-media.txt', mimeType: 'text/plain', buffer: Buffer.from(content) },
+      },
+    })
+    expect(upload.ok()).toBe(true)
+    const { doc } = await upload.json()
+    expect(doc.url).toMatch(/^\/api\/media\/file\//)
+
+    await page.goto(doc.url)
+    await expect(page.getByText(content.trim())).toBeVisible()
+    await page.reload()
+    await expect(page.getByText(content.trim())).toBeVisible()
+  })
+
+  test('refreshes Question Live Preview after the editor autosaves', async ({ page }) => {
+    const question = await createPublishedQuestion('shortText')
+    await loginAs(page, adminEmail)
+    await page.goto(`/admin/collections/question/${question.id}`)
+    await page.getByRole('button', { name: 'Live Preview', exact: true }).click()
+
+    const preview = page.frameLocator('iframe')
+    await expect(preview.getByText('Prompt text').first()).toBeVisible()
+    await page.locator('[contenteditable="true"]').first().fill('Updated question prompt')
+    await expect(preview.getByText('Updated question prompt')).toBeVisible()
+  })
+
   test('can go on homepage', async ({ page }) => {
     await page.goto('/')
 
@@ -65,7 +53,9 @@ test.describe('Frontend', () => {
     await expect(heading).toHaveText('Welcome to your new project.')
     await expect(page.getByRole('link', { name: 'Login' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Admin' })).toBeHidden()
-    await expect(page).toHaveScreenshot('homepage.png', { fullPage: true })
+    if (hasScreenshotBaselines) {
+      await expect(page).toHaveScreenshot('homepage.png', { fullPage: true })
+    }
   })
 
   test('shows failed login feedback', async ({ page }) => {
@@ -178,10 +168,12 @@ test.describe('Frontend', () => {
     await page.goto(`/study-session/${session.id}/question/1`)
 
     await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
-    await prepareStableVisualViewport(page)
-    await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
-      'study-session-action-bar-unanswered.png',
-    )
+    if (hasScreenshotBaselines) {
+      await prepareStableVisualViewport(page)
+      await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
+        'study-session-action-bar-unanswered.png',
+      )
+    }
 
     await page.getByLabel('4').check()
     const submitResponsePromise = waitForStudySessionActionResponse(page, session.id)
@@ -190,14 +182,16 @@ test.describe('Frontend', () => {
 
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
     await expect(page.getByText('Review mode is a read-only snapshot')).toBeVisible()
-    await stabilizeStudySessionTimer(session.id)
+    if (hasScreenshotBaselines) await stabilizeStudySessionTimer(session.id)
     await page.reload()
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
-    await prepareStableVisualViewport(page)
-    await expect(page).toHaveScreenshot('study-session-question-review-page.png', { fullPage: true })
-    await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
-      'study-session-action-bar-answered.png',
-    )
+    if (hasScreenshotBaselines) {
+      await prepareStableVisualViewport(page)
+      await expect(page).toHaveScreenshot('study-session-question-review-page.png', { fullPage: true })
+      await expect(page.getByRole('region', { name: 'Question actions' })).toHaveScreenshot(
+        'study-session-action-bar-answered.png',
+      )
+    }
   })
 
   test('skips a study session question and persists the skipped state', async ({ page }) => {

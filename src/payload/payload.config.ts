@@ -18,6 +18,16 @@ import { env } from '@/env'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const localMediaDir =
+  env.PAYLOAD_MEDIA_DIR &&
+  (env.APP_ENV === 'local' || env.APP_ENV === 'test' || env.APP_ENV === 'integration-test')
+    ? env.PAYLOAD_MEDIA_DIR
+    : undefined
+const blobToken = env.BLOB_READ_WRITE_TOKEN
+
+if (localMediaDir ? !path.isAbsolute(localMediaDir) : !blobToken) {
+  throw new Error('Payload requires an absolute local media directory or a Vercel Blob token.')
+}
 
 export default buildConfig({
   admin: {
@@ -26,7 +36,16 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Topic, SubTopic, Syllabus, SyllabusSubTopic, Question, StudySession],
+  collections: [
+    Users,
+    localMediaDir ? { ...Media, upload: { staticDir: localMediaDir } } : Media,
+    Topic,
+    SubTopic,
+    Syllabus,
+    SyllabusSubTopic,
+    Question,
+    StudySession,
+  ],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   typescript: {
@@ -42,7 +61,8 @@ export default buildConfig({
   sharp,
   plugins: [
     vercelBlobStorage({
-      token: env.BLOB_READ_WRITE_TOKEN,
+      enabled: !localMediaDir,
+      token: blobToken,
       addRandomSuffix: true,
       collections: {
         media: true,

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${PLATFORM_POSTGRES_DB:?Run a platform package script}
+      POSTGRES_USER: ${PLATFORM_POSTGRES_USER:?Run a platform package script}
+      POSTGRES_PASSWORD: ${PLATFORM_POSTGRES_PASSWORD:?Run a platform package script}
+    ports:
+      - target: 5432
+        published: '${PLATFORM_POSTGRES_HOST_PORT:?Run a platform package script}'
+        host_ip: 127.0.0.1
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  postgres-data:

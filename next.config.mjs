@@ -6,7 +6,7 @@ await jiti.import('./src/env.ts')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Your Next.js config here
+  distDir: process.env.PLATFORM_E2E_BUILD === '1' ? '.next-e2e' : '.next',
   images: {
     remotePatterns: [
       {
